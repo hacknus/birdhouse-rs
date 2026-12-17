@@ -1002,6 +1002,31 @@ async fn admin_toggle_ir_led_server(token: String, enabled: bool) -> Result<bool
 }
 
 #[server]
+async fn admin_set_ir_filter_server(token: String, enabled: bool) -> Result<bool, ServerFnError> {
+    #[cfg(feature = "server")]
+    {
+        if !crate::admin::admin_validate_session(&token) {
+            return Err(ServerFnError::new("Unauthorized"));
+        }
+
+        let cmd = if enabled {
+            "[CMD] IR FILTER ON"
+        } else {
+            "[CMD] IR FILTER OFF"
+        };
+        crate::tcp_client::send_command(cmd)
+            .await
+            .map(|_| enabled)
+            .map_err(ServerFnError::new)
+    }
+
+    #[cfg(not(feature = "server"))]
+    {
+        Err(ServerFnError::new("Not running on server"))
+    }
+}
+
+#[server]
 async fn admin_save_image_server(token: String) -> Result<String, ServerFnError> {
     #[cfg(feature = "server")]
     {
@@ -1049,6 +1074,9 @@ pub fn Admin() -> Element {
     let mut admin_ir_busy = use_signal(|| false);
     let mut admin_ir_request_id = use_signal(|| 0u64);
     let mut admin_save_busy = use_signal(|| false);
+    let mut admin_ir_filter_enabled = use_signal(|| false);
+    let mut admin_ir_filter_busy = use_signal(|| false);
+    let mut admin_ir_filter_request_id = use_signal(|| 0u64);
 
     let mut upload_filename = use_signal(|| None::<String>);
     let mut upload_bytes = use_signal(|| None::<Vec<u8>>);
@@ -1591,6 +1619,95 @@ pub fn Admin() -> Element {
                                             class: format!(
                                                 "inline-block h-4 w-4 transform rounded-full bg-white transition-transform {}",
                                                 if displayed_admin_ir_enabled { "translate-x-7" } else { "translate-x-1" }
+                                            )
+                                        }
+                                    }
+                                }
+
+                                div { class: "flex items-center gap-2",
+                                    label {
+                                        class: "text-white font-small whitespace-nowrap",
+                                        "IR Filter"
+                                    }
+                                    button {
+                                        r#type: "button",
+                                        class: format!(
+                                            "relative inline-flex h-6 w-12 items-center rounded-full transition-colors {}",
+                                            if admin_ir_filter_enabled() {
+                                                "bg-blue-500"
+                                            } else {
+                                                "bg-gray-600"
+                                            }
+                                        ),
+                                        disabled: admin_ir_filter_busy(),
+                                        title: if admin_ir_filter_busy() { "Updating IR filter..." } else { "toggle IR filter" },
+                                        onclick: move |_| {
+                                            if admin_ir_filter_busy() {
+                                                return;
+                                            }
+                                            let Some(token) = admin_token() else {
+                                                handle_unauthorized();
+                                                return;
+                                            };
+
+                                            admin_ir_filter_busy.set(true);
+                                            status.set(None);
+                                            let previous_state = admin_ir_filter_enabled();
+                                            let next_state = !previous_state;
+                                            let request_id = admin_ir_filter_request_id() + 1;
+                                            admin_ir_filter_request_id.set(request_id);
+                                            admin_ir_filter_enabled.set(next_state);
+
+                                            let mut admin_ir_filter_request_id_timeout = admin_ir_filter_request_id;
+                                            let mut admin_ir_filter_enabled_timeout = admin_ir_filter_enabled;
+                                            let mut admin_ir_filter_busy_timeout = admin_ir_filter_busy;
+                                            spawn(async move {
+                                                #[cfg(target_arch = "wasm32")]
+                                                gloo_timers::future::sleep(std::time::Duration::from_secs(5)).await;
+
+                                                if admin_ir_filter_request_id_timeout() == request_id {
+                                                    admin_ir_filter_enabled_timeout.set(previous_state);
+                                                    admin_ir_filter_request_id_timeout.set(0);
+                                                    admin_ir_filter_busy_timeout.set(false);
+                                                }
+                                            });
+
+                                            let mut admin_ir_filter_request_id_ack = admin_ir_filter_request_id;
+                                            let mut admin_ir_filter_enabled_ack = admin_ir_filter_enabled;
+                                            let mut admin_ir_filter_busy_ack = admin_ir_filter_busy;
+                                            spawn(async move {
+                                                if admin_ir_filter_request_id_ack() != request_id {
+                                                    return;
+                                                }
+
+                                                match admin_set_ir_filter_server(token, next_state).await {
+                                                    Ok(state) => {
+                                                        if admin_ir_filter_request_id_ack() == request_id {
+                                                            admin_ir_filter_enabled_ack.set(state);
+                                                            admin_ir_filter_request_id_ack.set(0);
+                                                            admin_ir_filter_busy_ack.set(false);
+                                                        }
+                                                    }
+                                                    Err(err) => {
+                                                        if admin_ir_filter_request_id_ack() == request_id {
+                                                            admin_ir_filter_enabled_ack.set(previous_state);
+                                                            admin_ir_filter_request_id_ack.set(0);
+                                                            admin_ir_filter_busy_ack.set(false);
+                                                            let text = err.to_string();
+                                                            if text.contains("Unauthorized") {
+                                                                handle_unauthorized();
+                                                            } else {
+                                                                status.set(Some(format!("IR filter toggle failed: {}", text)));
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            });
+                                        },
+                                        span {
+                                            class: format!(
+                                                "inline-block h-4 w-4 transform rounded-full bg-white transition-transform {}",
+                                                if admin_ir_filter_enabled() { "translate-x-7" } else { "translate-x-1" }
                                             )
                                         }
                                     }
