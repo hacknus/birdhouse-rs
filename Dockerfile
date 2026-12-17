@@ -64,7 +64,8 @@ RUN SERVER_BIN="$(find target -type f -path '*/server-release/birdhouse-rs' | he
     && cp "$SERVER_BIN" /app/server
 
 # ---------- Runtime stage ----------
-FROM debian:trixie-slim AS runtime
+# Pinned: the 2026-11-23 trixie-slim crashes (Bus error) on the Pi 5 16K-page kernel
+FROM debian:trixie-20261104-slim AS runtime
 WORKDIR /usr/local/app
 
 # Copy web output
