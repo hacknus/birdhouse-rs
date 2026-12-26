@@ -100,6 +100,8 @@ fn format_gallery_timestamp(filename: &str) -> String {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 struct AdminDeviceStatus {
     ir_enabled: bool,
+    /// `None` when the device didn't answer `GET IR FILTER STATE` in a parseable way.
+    ir_filter_enabled: Option<bool>,
     luminosity_lux: Option<f64>,
 }
 
@@ -919,6 +921,29 @@ async fn admin_upload_gallery_image_server(
     }
 }
 
+/// Parses replies such as `IR FILTER STATE IS ON` / `IR FILTER STATE: OFF`.
+#[cfg(feature = "server")]
+fn parse_ir_filter_state(response: &str) -> Option<bool> {
+    for line in response.to_uppercase().lines() {
+        if !line.contains("FILTER") {
+            continue;
+        }
+        let mut on = false;
+        let mut off = false;
+        for token in line.split(|c: char| !c.is_alphanumeric()) {
+            match token {
+                "ON" => on = true,
+                "OFF" => off = true,
+                _ => {}
+            }
+        }
+        if on != off {
+            return Some(on);
+        }
+    }
+    None
+}
+
 #[server]
 async fn admin_get_device_status_server(token: String) -> Result<AdminDeviceStatus, ServerFnError> {
     #[cfg(feature = "server")]
@@ -957,6 +982,13 @@ async fn admin_get_device_status_server(token: String) -> Result<AdminDeviceStat
             ))
         })?;
 
+        // Poll the IR filter the same way as the IR LED. A failure here must not
+        // hide the LED state, so it degrades to `None` (UI keeps its last value).
+        let ir_filter_enabled = match crate::tcp_client::send_command("[CMD] GET IR FILTER STATE").await {
+            Ok(response) => parse_ir_filter_state(&response),
+            Err(_) => None,
+        };
+
         let luminosity_lux = {
             let lock = crate::CURRENT_LUMINOSITY
                 .read()
@@ -966,6 +998,7 @@ async fn admin_get_device_status_server(token: String) -> Result<AdminDeviceStat
 
         Ok(AdminDeviceStatus {
             ir_enabled,
+            ir_filter_enabled,
             luminosity_lux,
         })
     }
@@ -1044,6 +1077,34 @@ async fn admin_save_image_server(token: String) -> Result<String, ServerFnError>
     #[cfg(not(feature = "server"))]
     {
         Err(ServerFnError::new("Not running on server"))
+    }
+}
+
+/// Small live preview shown inside the Device Controls card.
+#[component]
+fn AdminLiveView() -> Element {
+    let config = use_resource(|| async move {
+        crate::views::home::get_stream_config().await.ok()
+    });
+
+    rsx! {
+        div {
+            class: "relative w-full max-w-md overflow-hidden rounded-lg bg-slate-900",
+            style: "aspect-ratio: 16 / 9;",
+            match config.read().as_ref() {
+                Some(Some(cfg)) => rsx! {
+                    iframe {
+                        src: "{cfg.stream_url}",
+                        class: "absolute inset-0 h-full w-full",
+                        allow: "autoplay;encrypted-media",
+                        allowfullscreen: true,
+                    }
+                },
+                _ => rsx! {
+                    div { class: "absolute inset-0 flex items-center justify-center text-sm text-slate-400", "Loading..." }
+                },
+            }
+        }
     }
 }
 
@@ -1167,19 +1228,32 @@ pub fn Admin() -> Element {
         }
     });
 
-    let device_snapshot = device_resource
-        .read()
-        .as_ref()
-        .and_then(|result| result.as_ref().ok())
-        .and_then(|value| value.clone());
-    let displayed_admin_ir_enabled = if admin_ir_busy() {
-        admin_ir_enabled()
-    } else {
-        device_snapshot
+    // The local signals are the single source of truth for the switches. Device
+    // polls only sync them (below) when no toggle is in flight, so a stale
+    // snapshot can't flip a switch back while the next poll is still pending.
+    let displayed_admin_ir_enabled = admin_ir_enabled();
+    use_effect(move || {
+        let snapshot = device_resource
+            .read()
             .as_ref()
-            .map(|device_status| device_status.ir_enabled)
-            .unwrap_or(admin_ir_enabled())
-    };
+            .and_then(|result| result.as_ref().ok())
+            .and_then(|value| value.clone());
+        let Some(device_status) = snapshot else {
+            return;
+        };
+        if !*admin_ir_busy.peek() && *admin_ir_enabled.peek() != device_status.ir_enabled {
+            admin_ir_enabled.set(device_status.ir_enabled);
+        }
+        if !*admin_ir_filter_busy.peek() {
+            if let Some(filter) = device_status.ir_filter_enabled {
+                if *admin_ir_filter_enabled.peek() != filter {
+                    admin_ir_filter_enabled.set(filter);
+                }
+            }
+        }
+    });
+
+    let displayed_admin_ir_filter_enabled = admin_ir_filter_enabled();
 
     let gallery_snapshot = gallery_resource
         .read()
@@ -1633,7 +1707,7 @@ pub fn Admin() -> Element {
                                         r#type: "button",
                                         class: format!(
                                             "relative inline-flex h-6 w-12 items-center rounded-full transition-colors {}",
-                                            if admin_ir_filter_enabled() {
+                                            if displayed_admin_ir_filter_enabled {
                                                 "bg-blue-500"
                                             } else {
                                                 "bg-gray-600"
@@ -1652,7 +1726,7 @@ pub fn Admin() -> Element {
 
                                             admin_ir_filter_busy.set(true);
                                             status.set(None);
-                                            let previous_state = admin_ir_filter_enabled();
+                                            let previous_state = displayed_admin_ir_filter_enabled;
                                             let next_state = !previous_state;
                                             let request_id = admin_ir_filter_request_id() + 1;
                                             admin_ir_filter_request_id.set(request_id);
@@ -1686,6 +1760,7 @@ pub fn Admin() -> Element {
                                                             admin_ir_filter_enabled_ack.set(state);
                                                             admin_ir_filter_request_id_ack.set(0);
                                                             admin_ir_filter_busy_ack.set(false);
+                                                            device_refresh += 1;
                                                         }
                                                     }
                                                     Err(err) => {
@@ -1707,7 +1782,7 @@ pub fn Admin() -> Element {
                                         span {
                                             class: format!(
                                                 "inline-block h-4 w-4 transform rounded-full bg-white transition-transform {}",
-                                                if admin_ir_filter_enabled() { "translate-x-7" } else { "translate-x-1" }
+                                                if displayed_admin_ir_filter_enabled { "translate-x-7" } else { "translate-x-1" }
                                             )
                                         }
                                     }
@@ -1753,6 +1828,7 @@ pub fn Admin() -> Element {
                                     if admin_save_busy() { "Saving image..." } else { "Save Image" }
                                 }
                             }
+                            AdminLiveView {}
                         }
                     }
 
@@ -1939,7 +2015,7 @@ pub fn Admin() -> Element {
                                                         muted: true,
                                                         playsinline: true,
                                                         loop: true,
-                                                        preload: "auto",
+                                                        preload: "none",
                                                         poster: "{img.thumbnail_url}",
                                                         onmousedown: {
                                                             let filename = img.filename.clone();
