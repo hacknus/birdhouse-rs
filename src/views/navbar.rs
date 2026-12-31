@@ -29,6 +29,8 @@ pub fn Navbar() -> Element {
 
     let show_nerds = matches!(current_route, Route::ForNerds {});
     let show_admin = matches!(current_route, Route::Admin {});
+    // hidden like "For Nerds": only listed while you are on it (reachable by its URL, /game)
+    let show_game = matches!(current_route, Route::Game {});
 
     let selected = match current_route {
         Route::Home {} => "home",
@@ -40,6 +42,7 @@ pub fn Navbar() -> Element {
         Route::Newsletter {} => "newsletter",
         Route::Unsubscribe { .. } => "newsletter",
         Route::ForNerds {} => "nerds",
+        Route::Game {} => "game",
         Route::Admin {} => "admin",
     };
 
@@ -60,7 +63,9 @@ pub fn Navbar() -> Element {
                 NavItem { to: Route::HowItWorks {}, label: "How It Works", current_route: current_route.clone() }
                 NavItem { to: Route::Newsletter {}, label: "Newsletter", current_route: current_route.clone() }
                 NavItem { to: Route::VoguGuru {}, label: "vogu.guru", current_route: current_route.clone() }
-
+                if show_game {
+                    NavItem { to: Route::Game {}, label: "Game", current_route: current_route.clone() }
+                }
                 if show_nerds {
                     NavItem { to: Route::ForNerds {}, label: "For Nerds", current_route: current_route.clone() }
                 }
@@ -85,6 +90,7 @@ pub fn Navbar() -> Element {
                             "how" => Some(Route::HowItWorks {}),
                             "newsletter" => Some(Route::Newsletter {}),
                             "vogu" => Some(Route::VoguGuru {}),
+                            "game" => Some(Route::Game {}),
                             "nerds" => Some(Route::ForNerds {}),
                             "admin" => Some(Route::Admin {}),
                             _ => None,
@@ -102,7 +108,9 @@ pub fn Navbar() -> Element {
                     option { value: "how", "How It Works" }
                     option { value: "newsletter", "Newsletter" }
                     option { value: "vogu", "vogu.guru" }
-
+                    if show_game {
+                        option { value: "game", "Game" }
+                    }
                     if show_nerds {
                         option { value: "nerds", "For Nerds" }
                     }

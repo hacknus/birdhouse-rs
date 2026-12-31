@@ -10,3 +10,6 @@
 **/*.rs.bk
 /data/locations.json
 /data/admin_credentials.json
+
+# game city pack: only the gzip-compressed binary is shipped (tools/build-city.mjs writes both)
+/assets/game/city/city.bin

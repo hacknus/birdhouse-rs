@@ -1,0 +1,64 @@
+{
+ "schemaVersion": 1,
+ "_readme": "Editable birdhouse placement for the Great Tit game. Fields marked *Estimate are placeholders - refine them with the developer placement editor (open /game?dev=1, click the facade, export JSON) and paste the exported 'placementOverride' block here to make a placement permanent.",
+ "name": "Home",
+ "address": "Gesellschaftsstrasse 6, 3012 Bern",
+ "location": {
+  "lat": 46.952145,
+  "lon": 7.437876
+ },
+ "localOrigin": {
+  "_note": "The game's local metre frame (x east, y up, z south) is anchored at 'location' on the ellipsoid height below. ~589 m is Bern's ground (~540 m a.s.l.) plus the geoid separation; it only needs to be roughly right - the game measures the real terrain height itself.",
+  "ellipsoidHeightM": 589.0
+ },
+ "mounting": {
+  "heightAboveTerrainM": 9.0,
+  "heightIsEstimate": true,
+  "_heightNote": "Placeholder: middle of the top-floor window band (the building roof is ~11 m above the terrain in the swisstopo model). Replace with the measured value.",
+  "entranceAzimuthDeg": 45,
+  "azimuthIsEstimate": true,
+  "_azimuthNote": "North-east facing facade. When snapToFacade is true the exact orientation is taken from the real building mesh instead.",
+  "snapToFacade": true,
+  "wallOffsetM": 0.0,
+  "localOffsetM": {
+   "x": 0.0,
+   "y": 0.0,
+   "z": 0.0
+  },
+  "_localOffsetNote": "x = right (seen from outside), y = up, z = out of the wall, all in metres.",
+  "rotationDeg": {
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0
+  },
+  "topFloor": true,
+  "_topFloorNote": "When true (and the facade is found) the box is placed at the height of the top-storey window row instead of heightAboveTerrainM.",
+  "_g6Note": "On the Gesellschaftsstrasse 6 wall the box is snapped to the mullion between the 11th and 12th window pane from the right end and hung 0.2 m under the window head (see docs/game.md, game-src/src/g6.js); localOffsetM is applied on top. heightAboveTerrainM is then not used."
+ },
+ "dimensions": {
+  "widthM": 0.2,
+  "heightM": 0.31,
+  "depthM": 0.22,
+  "entranceDiameterM": 0.03,
+  "entranceCenterFromBottomM": 0.23,
+  "entranceCenterIsEstimate": true,
+  "wallThicknessM": 0.015
+ },
+ "facade": {
+  "facing": "north-east",
+  "floor": "top floor",
+  "windowNumbering": "left to right when standing outside and facing the building; window rows counted from the ground upward",
+  "betweenWindowsFromNorthEastEdge": [
+   11,
+   12
+  ],
+  "_windowNote": "Counted from the right-hand (north-east) edge of the building. The official building model has no window detail, so the facade position is taken from latitude/longitude + height; use the editor to fine-tune against the reference photographs.",
+  "referencePhotos": [
+   "docs/Bildschirmfoto 2026-12-29 um 20.10.34.png"
+  ]
+ },
+ "office": {
+  "enabled": true,
+  "_note": "The three window panes next to the box (2 left, 1 right) are one office, ~6 m deep; its leftmost pane is open. Set enabled to false to keep the window closed and painted. The interior is a generic office (no photograph); grid and dimensions: game-src/src/g6.js."
+ }
+}

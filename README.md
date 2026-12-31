@@ -37,3 +37,6 @@ docker compose up -d --build
 ```
 in this root directory.
 
+## Great Tit game
+
+A 3D bird simulator lives at `/game`. See [docs/game.md](docs/game.md) for setup (`cd game-src && npm install && npm run build`), data, config and licences.

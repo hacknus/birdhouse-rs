@@ -153,7 +153,7 @@ pub fn ForNerds() -> Element {
     };
 
     let grafana_url = format!(
-        "{}/public-dashboards/{}?kiosk",
+        "{}/public-dashboards/{}?kiosk&hideLogo=true",
         cfg.grafana_base_url.trim_end_matches('/'),
         cfg.grafana_dashboard_nerds
     );

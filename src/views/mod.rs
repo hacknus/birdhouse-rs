@@ -41,3 +41,6 @@ pub use unsubscribe::Unsubscribe;
 
 mod admin;
 pub use admin::Admin;
+
+mod game;
+pub use game::Game;

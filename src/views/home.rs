@@ -824,32 +824,32 @@ pub fn Home() -> Element {
                 class: "w-full max-w-7xl grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4",
 
                 iframe {
-                    src: format!("{}/d-solo/{}?orgId=1&timezone=browser&refresh=5s&panelId=panel-7&__feature.dashboardSceneSolo=true&from=now-24h&to=now", cfg.grafana_base_url, cfg.grafana_dashboard),
+                    src: format!("{}/d-solo/{}?orgId=1&timezone=browser&refresh=5s&panelId=panel-7&__feature.dashboardSceneSolo=true&from=now-24h&to=now&hideLogo=true", cfg.grafana_base_url, cfg.grafana_dashboard),
                     class: "w-full h-64 rounded-lg border-2 border-slate-700",
                 }
 
                 iframe {
-                    src: format!("{}/d-solo/{}?orgId=1&timezone=browser&refresh=5s&panelId=panel-8&__feature.dashboardSceneSolo=true&from=now-24h&to=now", cfg.grafana_base_url, cfg.grafana_dashboard),
+                    src: format!("{}/d-solo/{}?orgId=1&timezone=browser&refresh=5s&panelId=panel-8&__feature.dashboardSceneSolo=true&from=now-24h&to=now&hideLogo=true", cfg.grafana_base_url, cfg.grafana_dashboard),
                     class: "w-full h-64 rounded-lg border-2 border-slate-700",
                 }
 
                 iframe {
-                    src: format!("{}/d-solo/{}?orgId=1&timezone=browser&refresh=5s&panelId=panel-9&__feature.dashboardSceneSolo=true&from=now-24h&to=now", cfg.grafana_base_url, cfg.grafana_dashboard),
+                    src: format!("{}/d-solo/{}?orgId=1&timezone=browser&refresh=5s&panelId=panel-9&__feature.dashboardSceneSolo=true&from=now-24h&to=now&hideLogo=true", cfg.grafana_base_url, cfg.grafana_dashboard),
                     class: "w-full h-64 rounded-lg border-2 border-slate-700",
                 }
 
                 iframe {
-                    src: format!("{}/d-solo/{}?orgId=1&timezone=browser&refresh=5s&panelId=panel-10&__feature.dashboardSceneSolo=true&from=now-24h&to=now", cfg.grafana_base_url, cfg.grafana_dashboard),
+                    src: format!("{}/d-solo/{}?orgId=1&timezone=browser&refresh=5s&panelId=panel-10&__feature.dashboardSceneSolo=true&from=now-24h&to=now&hideLogo=true", cfg.grafana_base_url, cfg.grafana_dashboard),
                     class: "w-full h-64 rounded-lg border-2 border-slate-700",
                 }
 
                 iframe {
-                    src: format!("{}/d-solo/{}?orgId=1&timezone=browser&refresh=5s&panelId=panel-12&__feature.dashboardSceneSolo=true&from=now-24h&to=now", cfg.grafana_base_url, cfg.grafana_dashboard),
+                    src: format!("{}/d-solo/{}?orgId=1&timezone=browser&refresh=5s&panelId=panel-12&__feature.dashboardSceneSolo=true&from=now-24h&to=now&hideLogo=true", cfg.grafana_base_url, cfg.grafana_dashboard),
                     class: "w-full h-64 rounded-lg border-2 border-slate-700",
                 }
 
                 iframe {
-                    src: format!("{}/d-solo/{}?orgId=1&timezone=browser&refresh=5s&panelId=panel-11&__feature.dashboardSceneSolo=true&from=now-24h&to=now", cfg.grafana_base_url, cfg.grafana_dashboard),
+                    src: format!("{}/d-solo/{}?orgId=1&timezone=browser&refresh=5s&panelId=panel-11&__feature.dashboardSceneSolo=true&from=now-24h&to=now&hideLogo=true", cfg.grafana_base_url, cfg.grafana_dashboard),
                     class: "w-full h-64 rounded-lg border-2 border-slate-700",
                 }
             }
