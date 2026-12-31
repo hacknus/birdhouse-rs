@@ -2,8 +2,7 @@ services:
   birdhouse:
     build: .
     container_name: birdhouse-rs
-    ports:
-      - "8080:8080"
+    network_mode: host
     env_file:
       - .env
     volumes:
