@@ -158,7 +158,7 @@ pub fn Game() -> Element {
     rsx! {
         div {
             id: "birdgame-shell",
-            style: "position:relative;width:100%;height:calc(100vh - 54px);height:calc(100dvh - 54px);min-height:320px;background:#0b1118;overflow:hidden;touch-action:none;",
+            style: "position:relative;width:100%;height:calc(100vh - 54px);height:calc(100dvh - 54px);min-height:240px;background:#0b1118;overflow:hidden;touch-action:none;",
             // The engine owns everything inside this node (canvas, HUD). Dioxus never renders into it.
             div { id: "birdgame-host", style: "position:absolute;inset:0;" }
 
@@ -345,8 +345,11 @@ pub fn Game() -> Element {
     }
 }
 
-const OVERLAY_CSS: &str = "position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(6,10,16,.72);backdrop-filter:blur(4px);z-index:20;overflow:auto;padding:16px;";
-const PANEL_CSS: &str = "max-width:820px;width:100%;background:rgba(18,26,36,.92);color:#fff;border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:clamp(14px,3vw,22px) clamp(14px,3.4vw,26px);font-family:system-ui,-apple-system,Segoe UI,sans-serif;";
+// The panel is centred with `margin:auto`, not `align-items:center`: on a phone it is taller than the screen, and flex centring then
+// pushed its top (the title and the start button) above the overlay, where no scrolling reaches it. Auto margins centre it when it
+// fits and start it at the top when it does not.
+const OVERLAY_CSS: &str = "position:absolute;inset:0;display:flex;align-items:flex-start;justify-content:center;background:rgba(6,10,16,.72);backdrop-filter:blur(4px);z-index:20;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:12px;";
+const PANEL_CSS: &str = "margin:auto;max-width:820px;width:100%;background:rgba(18,26,36,.92);color:#fff;border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:clamp(14px,3vw,22px) clamp(14px,3.4vw,26px);font-family:system-ui,-apple-system,Segoe UI,sans-serif;";
 const BTN_PRIMARY: &str = "padding:10px 22px;border-radius:10px;border:0;background:#e9c52b;color:#1b1b1b;font-weight:700;font-size:15px;cursor:pointer;";
 const BTN: &str = "padding:10px 16px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff;font-size:14px;cursor:pointer;";
 const H3: &str = "margin:0 0 8px;font-size:15px;font-weight:600;";
