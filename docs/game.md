@@ -2,7 +2,7 @@
 
 A browser-based 3D flight game: you are a great tit living in the birdhouse on the Gesellschaftsstrasse 6 facade in Bern.
 The page is deliberately **not in the header** (like "For Nerds"): the navbar only lists "Game" while you are on `/game`, so only people who know the URL find it.
-It runs on desktop (keyboard + mouse, pointer lock) and on phones / tablets (touch buttons, tilt steering; see "Touch controls").
+It runs on desktop (keyboard + mouse, pointer lock) and on phones / tablets (touch buttons and a floating stick; see "Touch controls").
 Leave the box, find caterpillars and insects, catch them, fly home and deliver them through the 30 mm entrance hole; worms are eaten on the spot and give a
 burst of turbo. Sing three times within 20 m of the office next to the box and the colleague inside opens the window. Trains (three-car FLIRT
 units) drive on the railway lines around the station and over the Lorraine viaduct.
@@ -354,18 +354,31 @@ In the box, hold forward while looking at the hole to fly out. On the ground W/S
 On a touch screen (`(pointer: coarse)` with touch points; `?touch=1` / `?touch=0` forces it) the game starts with "Tap to fly" without pointer lock (and goes fullscreen + landscape
 where the browser allows it: Android, not iPhone Safari). An overlay replaces the keyboard:
 
-- **Flap** (big, bottom right; hold = Space), **Turbo** (hold; lit only while there is turbo), **Land** (E), **Food** (F), **Sing** (P); small buttons for pause, camera and TILT.
-- A **stick** bottom left acts as W / A / S / D (dead zone 38 %): hop on the ground, aim the wingbeats with Flap held, dive / steer without it.
-- **Tilt steering** (device orientation, i.e. the accelerometer / gyro): held like a steering wheel, rolling the phone turns the view (5 degree dead zone, up to about 125 deg/s), tipping
-  the top away looks down, towards you looks up (relative changes, so the starting pose is neutral). The gravity direction is computed from beta / gamma and turned into screen axes with
-  the screen orientation, so it works in either landscape and in portrait. iOS (and newer Chrome) ask for motion access on the "Tap to fly" tap; if it is refused or there is no sensor,
-  a toast says so and TILT asks again. TILT on / off; tapping it again recalibrates.
-- **Drag** anywhere else on the screen to look around (works together with tilt).
+- **Flap** (big, bottom right; hold = Space), **Turbo** (hold; lit only while there is turbo), **Land** (E), **Food** (F), **Sing** (P); small buttons for pause and camera.
+- A **floating stick** for the left thumb: touching anywhere in the left 45 % of the screen (below the top 30 %) puts the stick under the thumb; past the rim the base follows
+  the thumb. At rest it waits faintly bottom left. Analog, 14 % dead zone, response curve ^1.4.
+  - In the air (flying / landing) it steers like a flight game: sideways is a turn rate, up to 2.3 rad/s (130 deg/s) at full deflection (half: about 0.7 rad/s); the view and
+    the bird turn together. Forward / back are W / S (thresholds 35 % / 45 %): with Flap held the wingbeats push forward / back (Flap alone: straight up), without Flap
+    forward dives and back glides. Flying forward with the stick, a view steeper than 20 degrees up or down levels itself to 20 degrees (0.8 rad/s), unless the player
+    dragged the view in the last 0.8 s.
+  - On the ground and in the box it is W / A / S / D (38 % threshold): hop / walk.
+- **Drag** anywhere else on the screen to look around.
+- The device orientation sensors are not used any more (the tilt steering was removed).
+- **No page zoom while playing.** iOS Safari ignores `user-scalable=no` and, for double tap and pinch, partly `touch-action`, so while playing `touch.js` cancels `touchstart` /
+  `touchmove` / `touchend` / `touchcancel` and Safari's `gesturestart` / `gesturechange` / `gestureend`, plus `dblclick`, `contextmenu` and `selectstart` (document-level
+  capture listeners, `passive: false`). The controls run on pointer events, which still arrive. The viewport meta is set to `maximum-scale=1, user-scalable=no` while playing
+  (Android honours it; setting it again also brings a zoomed iOS page back to scale 1, which a watchdog does once a second while `visualViewport.scale` > 1.02); the page's own
+  viewport comes back on pause, so the rest of the site stays zoomable. The finger that taps Pause stays blocked until it is lifted, so it cannot click into the menu.
+- **Full screen without the Fullscreen API** (iPhone): while playing, `#birdgame-shell` gets `position: fixed; inset: 0` above the page header (class `bgt-fs`, page scrolling
+  off); on pause it goes back under the header and the menu shows as before.
 - Hints show the button names instead of keys; the HUD is compact (smaller panels, minimap 112 px, home arrow above the stick, hint at the top).
 
-The buttons feed `Input.setVirtual(action, down)` (the same `isDown` / `pressed` as the keys, multi-touch via pointer events with capture), tilt and drag feed `Input.addLook(yaw, pitch)`.
-Tested under Playwright mobile emulation (844 x 390 and 390 x 844, real CDP touch events, synthetic `deviceorientation` events): detection, start / pause without pointer lock, holding
-flap + turbo + stick with three fingers, drag direction, tilt roll / lean read back exactly (roll right turns right, top away looks down). Not tested on a real phone.
+The buttons and the stick feed `Input.setVirtual(action, down)` (the same `isDown` / `pressed` as the keys, multi-touch via pointer events with capture); stick turns and drag
+feed `Input.addLook(yaw, pitch)`. Tested under Playwright mobile emulation (844 x 390 and 390 x 844, real CDP touch events) on a copy of the real page layout (navbar +
+`#birdgame-shell`), with element fullscreen removed as on iPhone: the game covers the screen and the header while playing and comes back under it on pause; touches in the
+corners, on the HUD and the attribution are cancelled while playing and not in the menu; the pause finger is blocked; the stick appears under the thumb, follows past the
+rim and returns; full right turns 2.3 rad in 1 s, half 0.68; Flap + stick forward-right flies forward at 10-12 m/s on a right-hand curve; a -63 degree view levels to -20.
+Chromium's emulation does not reproduce Safari's zoom gestures, so the zoom guard itself is only checked as "events cancelled". Not tested on a real phone.
 
 ## Licences / attribution
 

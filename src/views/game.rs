@@ -220,9 +220,10 @@ pub fn Game() -> Element {
                         if touch() {
                             p { style: "margin:0 0 14px;padding:8px 10px;border-radius:8px;background:rgba(255,255,255,.08);font-size:13px;line-height:1.45;",
                                 b { "Touch controls: " }
-                                "hold Flap to fly up (a second at most, then the wings recharge), push the stick at the same time to flap that way; "
-                                "the stick alone hops on the ground. Land, Food, Turbo and Sing are buttons. "
-                                "Tilt the phone like a steering wheel to turn, tip it to look up or down (TILT switches it off or recalibrates), or drag on the screen to look around. Landscape works best."
+                                "put your left thumb down anywhere on the left side and the stick appears under it. "
+                                "Hold Flap to fly up (a second at most, then the wings recharge); push the stick forward at the same time to flap forward. "
+                                "In the air, stick left / right turns; forward without Flap dives, back glides. On the ground the stick hops. "
+                                "Land, Food, Turbo and Sing are buttons; drag on the right side to look around. The game fills the screen until you pause. Landscape works best."
                             }
                         }
                         div { style: "display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;",

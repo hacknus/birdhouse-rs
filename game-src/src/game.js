@@ -111,12 +111,13 @@ export class Game {
 			frame: this.frame, houseLatLon: this.config.location, attribution: GEODATA.attribution,
 		} );
 		this.hud.setVisible( this.settings.hud, this.settings.minimap );
-		// phones / tablets: on-screen buttons and tilt steering instead of keyboard + pointer lock
+		// phones / tablets: on-screen stick and buttons instead of keyboard + pointer lock
 		this.touchMode = isTouchDevice();
 		if ( this.touchMode ) {
 
 			this.touch = new TouchControls( container, this.input, {
 				onPause: () => this.pause(), onCamera: () => this.toggleCamera(), getTurbo: () => this.player?.turbo ?? 0,
+				getMode: () => this.player?.mode, getPitch: () => this.player?.lookPitch ?? 0,
 				sensitivity: () => this.settings.mouseSensitivity, invertY: () => this.settings.invertY, onMessage: m => this.hud.toast( m ),
 			} );
 			this.hud.setTouch( true );
@@ -276,8 +277,7 @@ export class Game {
 		this.canvas.focus();
 		if ( this.touchMode ) {
 
-			// no pointer lock on a touch screen: play with the overlay; tilt steering asks for motion access now (from the tap)
-			this.touch.setTilt( this.touch.tiltOn );
+			// no pointer lock on a touch screen: play with the overlay (full screen where the browser allows it, else the page's own)
 			this._goFullscreen();
 			this.input.touchActive = true;
 			this.touch.show( true );
@@ -551,6 +551,7 @@ export class Game {
 			const turbo = p.turbo > 0 ? ` · ${label( k.turbo )}: turbo (${Math.ceil( p.turbo )} s)` : '';
 			const nf = this.food.nearest( p.pos );
 			if ( nf && nf.distance < 25 ) return `Food nearby (${nf.distance.toFixed( 0 )} m) – ${label( k.interact )} to land, ${label( k.catchFood )} to catch${turbo}`;
+			if ( this.touchMode ) return `Flap: flap up · stick: steer, + Flap forward: fly forward · Land: land${turbo}`;
 			return `${label( k.flap )}: flap up · ${label( k.flap )} + ${wasd}: flap that way · ${label( k.interact )}: land${turbo}`;
 
 		}

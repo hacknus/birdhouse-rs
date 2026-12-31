@@ -16,7 +16,7 @@ export class Input {
 		this.just = new Set();
 		this.virt = new Set(); // actions held on the touch overlay
 		this.virtJust = new Set();
-		this.lookYaw = 0; // radians of view turn from the touch / tilt controls, consumed by the player
+		this.lookYaw = 0; // radians of view turn from the touch controls, consumed by the player
 		this.lookPitch = 0;
 		this.touchActive = false; // playing with the touch controls (no pointer lock): keys are listened to as well
 		this.mdx = 0;
@@ -138,7 +138,7 @@ export class Input {
 
 	}
 
-	/** turn the view by radians (touch drag, phone tilt) */
+	/** turn the view by radians (touch drag, touch stick) */
 	addLook( dyaw, dpitch ) {
 
 		this.lookYaw += dyaw;
